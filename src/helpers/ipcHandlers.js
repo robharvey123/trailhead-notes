@@ -674,6 +674,10 @@ const {
 
 class IPCHandlers {
   constructor(managers) {
+    // Trailhead: pause and channel health for meeting audio. Held on the
+    // instance (not required inline) because upstream tests evaluate slices of
+    // this file with neither module scope nor `require`.
+    this._trailheadMeeting = require("./trailheadMeeting");
     this.environmentManager = managers.environmentManager;
     this.databaseManager = managers.databaseManager;
     this.clipboardManager = managers.clipboardManager;
@@ -10223,7 +10227,7 @@ class IPCHandlers {
       if (this._audioFeaturePolicy.activeFailure("meeting")) return;
       const outboundBuffer = Buffer.isBuffer(audioBuffer) ? audioBuffer : Buffer.from(audioBuffer);
       // Trailhead: pause drops audio from both channels; also tracks channel health.
-      if (require("./trailheadMeeting").observe(source, outboundBuffer, synthetic) === true) return;
+      if (this._trailheadMeeting?.observe(source, outboundBuffer, synthetic) === true) return;
       // Auto-end judges "is anyone audible" from the raw chunk of either
       // channel, before AEC/holdback/muting can swallow it.
       if (!synthetic) {
@@ -10666,10 +10670,10 @@ class IPCHandlers {
       },
     });
 
-    require("./trailheadMeeting").register(ipcMain);
+    this._trailheadMeeting?.register(ipcMain);
 
     handleAudioFeature("meeting-transcription-start", "meeting", (event, options = {}) => {
-      require("./trailheadMeeting").reset();
+      this._trailheadMeeting?.reset();
       const sessionId =
         typeof options.sessionId === "string" && options.sessionId.length > 0
           ? options.sessionId
