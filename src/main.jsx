@@ -1,3 +1,5 @@
+// Trailhead: must load first so first-run defaults are seeded before the settings store reads them.
+import "./config/trailhead";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { I18nextProvider } from "react-i18next";

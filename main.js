@@ -43,12 +43,21 @@ try {
   });
 }
 
+const trailhead = require("./src/helpers/trailhead");
+
 const VALID_CHANNELS = new Set(["development", "staging", "production"]);
-const DEFAULT_OAUTH_PROTOCOL_BY_CHANNEL = {
-  development: "openwhispr-dev",
-  staging: "openwhispr-staging",
-  production: "openwhispr",
-};
+const TRAILHEAD_LOCAL_ONLY = trailhead.LOCAL_ONLY === true;
+const DEFAULT_OAUTH_PROTOCOL_BY_CHANNEL = TRAILHEAD_LOCAL_ONLY
+  ? {
+      development: "trailhead-notes-dev",
+      staging: "trailhead-notes-staging",
+      production: "trailhead-notes",
+    }
+  : {
+      development: "openwhispr-dev",
+      staging: "openwhispr-staging",
+      production: "openwhispr",
+    };
 const BASE_WINDOWS_APP_ID = "com.gizmolabs.openwhispr";
 const DEFAULT_AUTH_BRIDGE_PORT = 5199;
 
@@ -84,6 +93,14 @@ const APP_CHANNEL = resolveAppChannel();
 process.env.OPENWHISPR_CHANNEL = APP_CHANNEL;
 
 function configureChannelUserDataPath() {
+  // Trailhead: its own data folder, so it never shares state with a stock
+  // OpenWhispr install.
+  if (TRAILHEAD_LOCAL_ONLY) {
+    const suffix = APP_CHANNEL === "production" ? "" : "-dev";
+    app.setPath("userData", path.join(app.getPath("appData"), `${trailhead.USER_DATA_DIR}${suffix}`));
+    return;
+  }
+
   if (APP_CHANNEL === "production") {
     return;
   }
@@ -266,8 +283,9 @@ if (!gotSingleInstanceLock) {
 const isLiveWindow = (window) => window && !window.isDestroyed();
 
 // Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "OpenWhispr") {
-  app.setName("OpenWhispr");
+const APP_DISPLAY_NAME = TRAILHEAD_LOCAL_ONLY ? trailhead.APP_NAME : "OpenWhispr";
+if (process.platform === "darwin" && app.getName() !== APP_DISPLAY_NAME) {
+  app.setName(APP_DISPLAY_NAME);
 }
 
 // Add global error handling for uncaught exceptions
@@ -961,6 +979,7 @@ function resolveAuthUrl() {
   try {
     if (fs.existsSync(envPath)) runtimeEnv = JSON.parse(fs.readFileSync(envPath, "utf8"));
   } catch {}
+  if (TRAILHEAD_LOCAL_ONLY) return "";
   return (
     process.env.AUTH_URL ||
     process.env.VITE_AUTH_URL ||
@@ -1226,11 +1245,14 @@ async function startApp() {
   registerSidecars();
   startAuthBridgeServer();
 
-  cliBridge = new CliBridge(ipcHandlers);
-  cliBridge.start().catch((err) => {
-    debugLogger.error("CLI bridge failed to start", { error: err.message });
-    cliBridge = null;
-  });
+  // Trailhead: no localhost CLI listener in local-only builds.
+  if (!TRAILHEAD_LOCAL_ONLY) {
+    cliBridge = new CliBridge(ipcHandlers);
+    cliBridge.start().catch((err) => {
+      debugLogger.error("CLI bridge failed to start", { error: err.message });
+      cliBridge = null;
+    });
+  }
 
   await migrateCookieToBearerToken();
 

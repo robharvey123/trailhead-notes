@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { TRAILHEAD_LOCAL_ONLY } from "../config/trailhead";
 import { useTranslation } from "react-i18next";
 import { usePolicyStore } from "../stores/policyStore";
 import {
@@ -138,12 +139,22 @@ export default function SettingsModal({ open, onOpenChange, initialSection }: Se
         group: t("settingsModal.groups.system"),
       },
     ];
+    // Trailhead: no account, plan or workspace in a local-only build.
+    if (TRAILHEAD_LOCAL_ONLY) {
+      const hidden = new Set(["account", "plansBilling", "workspace"]);
+      return items.filter((item) => !hidden.has(item.id));
+    }
     return isSignedIn ? items : items.filter((item) => item.id !== "workspace");
   }, [t, isSignedIn]);
 
   const resolveSection = (section: string | undefined): SettingsSectionType => {
-    if (!section) return "account";
-    return (SECTION_ALIASES[section] ?? section) as SettingsSectionType;
+    const fallback: SettingsSectionType = TRAILHEAD_LOCAL_ONLY ? "general" : "account";
+    if (!section) return fallback;
+    const resolved = (SECTION_ALIASES[section] ?? section) as SettingsSectionType;
+    if (TRAILHEAD_LOCAL_ONLY && (resolved === "account" || resolved === "plansBilling")) {
+      return fallback;
+    }
+    return resolved;
   };
 
   const [activeSection, setActiveSection] = React.useState<SettingsSectionType>(() =>

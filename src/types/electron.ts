@@ -3480,6 +3480,11 @@ declare global {
           speakerIndexBase?: number;
         } & PolicyFailureMetadata
       >;
+      // Trailhead additions
+      trailheadMeetingSetPaused?: (paused: boolean) => Promise<TrailheadMeetingStatus>;
+      trailheadMeetingStatus?: () => Promise<TrailheadMeetingStatus>;
+      trailheadGetEnhancePrompt?: () => Promise<{ prompt: string; path: string }>;
+      trailheadCopyNoteRich?: (noteId: number) => Promise<{ success: boolean; error?: string }>;
       meetingTranscriptionSend?: (
         buffer: ArrayBuffer,
         source: "mic" | "system",
@@ -4015,4 +4020,12 @@ declare global {
       sendDebugLog: (message: string) => void;
     };
   }
+}
+
+export interface TrailheadMeetingStatus {
+  paused: boolean;
+  elapsedMs: number;
+  systemAudioReceiving: boolean;
+  systemAudioHeard: boolean;
+  micHeard: boolean;
 }

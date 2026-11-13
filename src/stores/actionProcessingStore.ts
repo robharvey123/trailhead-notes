@@ -9,6 +9,7 @@ import {
   type ResolvedNoteFormatting,
 } from "./settingsStore";
 import { appendDictionarySuffix } from "../config/prompts";
+import { sanitiseTrailheadOutput, withTrailheadEnhanceRules } from "../config/trailheadEnhance";
 import { getLlmDictionaryWords } from "../utils/snippets";
 import { generateNoteTitle } from "../utils/generateTitle";
 import { buildNoteFormattingOverrides } from "../helpers/noteFormattingOverrides";
@@ -564,7 +565,7 @@ export function runBackgroundAction(
           });
       const providerOverrides = buildNoteFormattingOverrides(noteFormatting, options.isCloudMode);
       const systemPrompt = appendDictionarySuffix(
-        instructions,
+        await withTrailheadEnhanceRules(instructions),
         // Any transcript is speech-to-text, which misspells names.
         options.isMeetingNote || options.hasPlainTranscript
           ? getLlmDictionaryWords(settings, { includeTriggers: false })
@@ -592,15 +593,17 @@ export function runBackgroundAction(
         requestId: runId,
         ...providerOverrides,
       };
-      const enhanced = await runEnhancement({
-        noteId,
-        noteContent,
-        modelId,
-        systemPrompt,
-        requestConfig,
-        options,
-        isCancelled,
-      });
+      const enhanced = sanitiseTrailheadOutput(
+        await runEnhancement({
+          noteId,
+          noteContent,
+          modelId,
+          systemPrompt,
+          requestConfig,
+          options,
+          isCancelled,
+        })
+      );
 
       // IPC-bridged providers relay whatever the model returned; a blank
       // result must not be saved as the enhanced note.

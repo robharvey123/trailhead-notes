@@ -109,6 +109,9 @@ import {
   serializeTranscriptSegments,
 } from "../../utils/transcriptSpeakerState";
 import NoteParticipants from "./NoteParticipants";
+import { TRAILHEAD_LOCAL_ONLY } from "../../config/trailhead";
+import TrailheadNoteActions from "../trailhead/TrailheadNoteActions";
+import TrailheadRecordingBar from "../trailhead/TrailheadRecordingBar";
 import { parseNoteParticipants } from "../../utils/noteAttendees";
 import { observeFloatingChatLayout } from "./floatingChatLayout";
 import {
@@ -301,6 +304,8 @@ export default function NoteEditor({
   // rendering, and a tab that no longer renders can never be the current one.
   const viewMode: MeetingViewMode =
     selectedViewMode === "enhanced" && !enhancement ? "raw" : selectedViewMode;
+  // Trailhead: live transcript sits in a side panel, closed by default.
+  const [trailheadTranscriptOpen, setTrailheadTranscriptOpen] = useState(false);
   const [chatMode, setChatMode] = useState<EmbeddedChatMode>("hidden");
   const [chatDraft, setChatDraft] = useState("");
   const closeChat = useCallback(() => {
@@ -1073,6 +1078,49 @@ export default function NoteEditor({
     }));
   }, [viewMode, onExportTranscript, onExportNote, t]);
 
+  // Trailhead: shared by the Transcript tab and the collapsible side panel.
+  const renderTranscriptChat = (contentClassName: string) =>
+    isRecording ? (
+      <LiveMeetingTranscriptChat
+        recorderLabel={recorderLabel}
+        contentClassName={contentClassName}
+        speakerMappings={speakerMappings}
+        speakerProfiles={speakerProfiles}
+        participants={parsedParticipants}
+        isDiarizing={isDiarizing}
+        sessionDiarizationEnabled={sessionDiarizationEnabled}
+        sessionExpectedCount={sessionExpectedCount}
+        userTouchedStepper={userTouchedStepper}
+        onSetSessionDiarizationEnabled={onSetSessionDiarizationEnabled}
+        onSetSessionExpectedCount={onSetSessionExpectedCount}
+        onMapSpeaker={handleMapSpeaker}
+        onConfirmSuggestion={handleConfirmSuggestion}
+        onDismissSuggestion={handleDismissSuggestion}
+        onAttachSpeakerEmail={handleAttachSpeakerEmail}
+      />
+    ) : (
+      <MeetingTranscriptChat
+        contentClassName={contentClassName}
+        recorderLabel={recorderLabel}
+        segments={displaySegments}
+        speakerMappings={speakerMappings}
+        speakerProfiles={knownSpeakers}
+        participants={parsedParticipants}
+        isDiarizing={isDiarizing}
+        sessionDiarizationEnabled={sessionDiarizationEnabled}
+        sessionExpectedCount={sessionExpectedCount}
+        userTouchedStepper={userTouchedStepper}
+        onSetSessionDiarizationEnabled={onSetSessionDiarizationEnabled}
+        onSetSessionExpectedCount={onSetSessionExpectedCount}
+        onMapSpeaker={handleMapSpeaker}
+        onConfirmSuggestion={handleConfirmSuggestion}
+        onDismissSuggestion={handleDismissSuggestion}
+        onAttachSpeakerEmail={handleAttachSpeakerEmail}
+        selectedSegmentIds={selectedSegmentIds}
+        onToggleSelect={handleToggleSelect}
+      />
+    );
+
   return (
     <div className="flex h-full min-h-0">
       <div className="@container/note-editor flex-1 min-w-0 flex flex-col">
@@ -1362,28 +1410,43 @@ export default function NoteEditor({
                   onStop={onStopRecording}
                 />
               )}
-              <div className={cn(SPLIT_BUTTON_GROUP_CLASS, "h-[30px] shrink-0")}>
-                <button
-                  type="button"
-                  onClick={() => openShare("open")}
-                  className={cn(SPLIT_BUTTON_SEGMENT_CLASS, "gap-1.5 ps-2.5 pe-3")}
-                >
-                  <Lock size={13} className={isShared ? "text-primary" : "text-foreground/60"} />
-                  {t("noteEditor.share.button")}
-                </button>
-                <span aria-hidden="true" className={SPLIT_BUTTON_DIVIDER_CLASS} />
-                <button
-                  type="button"
-                  onClick={() => openShare("copy-link")}
-                  aria-label={t("noteEditor.share.dialog.copyLink")}
-                  className={cn(SPLIT_BUTTON_SEGMENT_CLASS, "w-[30px] justify-center")}
-                >
-                  <Link2 size={13} className="text-foreground/60" />
-                </button>
-              </div>
+              {TRAILHEAD_LOCAL_ONLY ? (
+                <TrailheadNoteActions
+                  noteId={note.id}
+                  transcriptOpen={trailheadTranscriptOpen}
+                  onToggleTranscript={() => setTrailheadTranscriptOpen((open) => !open)}
+                  onBeforeExport={() => onFlushPendingSaves?.(note.id)}
+                />
+              ) : (
+                <div className={cn(SPLIT_BUTTON_GROUP_CLASS, "h-[30px] shrink-0")}>
+                  <button
+                    type="button"
+                    onClick={() => openShare("open")}
+                    className={cn(SPLIT_BUTTON_SEGMENT_CLASS, "gap-1.5 ps-2.5 pe-3")}
+                  >
+                    <Lock size={13} className={isShared ? "text-primary" : "text-foreground/60"} />
+                    {t("noteEditor.share.button")}
+                  </button>
+                  <span aria-hidden="true" className={SPLIT_BUTTON_DIVIDER_CLASS} />
+                  <button
+                    type="button"
+                    onClick={() => openShare("copy-link")}
+                    aria-label={t("noteEditor.share.dialog.copyLink")}
+                    className={cn(SPLIT_BUTTON_SEGMENT_CLASS, "w-[30px] justify-center")}
+                  >
+                    <Link2 size={13} className="text-foreground/60" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
+
+        {TRAILHEAD_LOCAL_ONLY && isRecording && (
+          <div className={cn(PAGE_CONTENT_WIDTH_CLASS, "mt-3 shrink-0 px-5")}>
+            <TrailheadRecordingBar />
+          </div>
+        )}
 
         {conflict && (
           <div
@@ -1445,46 +1508,7 @@ export default function NoteEditor({
         <div className="flex-1 relative min-h-0">
           <div ref={contentScrollRef} className="h-full overflow-y-auto">
             {viewMode === "transcript" && (hasChatSegments || isRecording) ? (
-              isRecording ? (
-                <LiveMeetingTranscriptChat
-                  recorderLabel={recorderLabel}
-                  contentClassName={PAGE_CONTENT_WIDTH_CLASS}
-                  speakerMappings={speakerMappings}
-                  speakerProfiles={speakerProfiles}
-                  participants={parsedParticipants}
-                  isDiarizing={isDiarizing}
-                  sessionDiarizationEnabled={sessionDiarizationEnabled}
-                  sessionExpectedCount={sessionExpectedCount}
-                  userTouchedStepper={userTouchedStepper}
-                  onSetSessionDiarizationEnabled={onSetSessionDiarizationEnabled}
-                  onSetSessionExpectedCount={onSetSessionExpectedCount}
-                  onMapSpeaker={handleMapSpeaker}
-                  onConfirmSuggestion={handleConfirmSuggestion}
-                  onDismissSuggestion={handleDismissSuggestion}
-                  onAttachSpeakerEmail={handleAttachSpeakerEmail}
-                />
-              ) : (
-                <MeetingTranscriptChat
-                  contentClassName={PAGE_CONTENT_WIDTH_CLASS}
-                  recorderLabel={recorderLabel}
-                  segments={displaySegments}
-                  speakerMappings={speakerMappings}
-                  speakerProfiles={knownSpeakers}
-                  participants={parsedParticipants}
-                  isDiarizing={isDiarizing}
-                  sessionDiarizationEnabled={sessionDiarizationEnabled}
-                  sessionExpectedCount={sessionExpectedCount}
-                  userTouchedStepper={userTouchedStepper}
-                  onSetSessionDiarizationEnabled={onSetSessionDiarizationEnabled}
-                  onSetSessionExpectedCount={onSetSessionExpectedCount}
-                  onMapSpeaker={handleMapSpeaker}
-                  onConfirmSuggestion={handleConfirmSuggestion}
-                  onDismissSuggestion={handleDismissSuggestion}
-                  onAttachSpeakerEmail={handleAttachSpeakerEmail}
-                  selectedSegmentIds={selectedSegmentIds}
-                  onToggleSelect={handleToggleSelect}
-                />
-              )
+              renderTranscriptChat(PAGE_CONTENT_WIDTH_CLASS)
             ) : viewMode === "transcript" && hasMeetingTranscript ? (
               // Each tab keys its own editor, so undo never crosses tabs: an
               // undo step from one tab would replay over the other and save it.
@@ -1597,7 +1621,9 @@ export default function NoteEditor({
                   onClick={() => onRunNoteAction?.(noteTemplate)}
                 >
                   <AlignLeft size={16} />
-                  {t("notes.editor.generateSummary")}
+                  {TRAILHEAD_LOCAL_ONLY
+                    ? t("trailhead.enhance.button")
+                    : t("notes.editor.generateSummary")}
                 </Button>
               )
             }
@@ -1614,6 +1640,28 @@ export default function NoteEditor({
           />
         </div>
       </div>
+      {TRAILHEAD_LOCAL_ONLY && trailheadTranscriptOpen && viewMode !== "transcript" && (
+        <aside
+          aria-label={t("trailhead.transcript.title")}
+          className="flex w-[340px] shrink-0 flex-col border-s border-border bg-surface-1/40 @max-[700px]/note-editor:w-[260px]"
+        >
+          <div className="flex h-10 shrink-0 items-center px-4 text-xs font-semibold text-foreground/70">
+            {isRecording && <RecordingWave className="me-2" />}
+            {t("trailhead.transcript.title")}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+            {hasChatSegments || isRecording ? (
+              renderTranscriptChat("px-3")
+            ) : hasMeetingTranscript ? (
+              <RichTextEditor key="trailhead-transcript" value={note.transcript || ""} disabled />
+            ) : (
+              <p className="px-4 pt-2 text-xs leading-5 text-muted-foreground">
+                {t("trailhead.transcript.empty")}
+              </p>
+            )}
+          </div>
+        </aside>
+      )}
       {chatMode === "sidebar" && (
         <EmbeddedChat
           onClose={closeChat}

@@ -2,6 +2,10 @@ const { autoUpdater } = require("electron-updater");
 
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
+// Trailhead: local-only builds never contact the upstream update feed.
+const UPDATES_DISABLED =
+  process.env.NODE_ENV === "development" || require("./helpers/trailhead").LOCAL_ONLY === true;
+
 const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
 
 class UpdateManager {
@@ -27,7 +31,7 @@ class UpdateManager {
   }
 
   setupAutoUpdater() {
-    if (process.env.NODE_ENV === "development") {
+    if (UPDATES_DISABLED) {
       return;
     }
 
@@ -158,7 +162,7 @@ class UpdateManager {
 
   async checkForUpdates() {
     try {
-      if (process.env.NODE_ENV === "development") {
+      if (UPDATES_DISABLED) {
         return {
           updateAvailable: false,
           message: "Update checks are disabled in development mode",
@@ -199,7 +203,7 @@ class UpdateManager {
 
   async downloadUpdate() {
     try {
-      if (process.env.NODE_ENV === "development") {
+      if (UPDATES_DISABLED) {
         return {
           success: false,
           message: "Update downloads are disabled in development mode",
@@ -235,7 +239,7 @@ class UpdateManager {
 
   async installUpdate() {
     try {
-      if (process.env.NODE_ENV === "development") {
+      if (UPDATES_DISABLED) {
         return {
           success: false,
           message: "Update installation is disabled in development mode",
@@ -339,7 +343,7 @@ class UpdateManager {
   }
 
   checkForUpdatesOnStartup() {
-    if (process.env.NODE_ENV !== "development" && isUpdaterSupported) {
+    if (!UPDATES_DISABLED && isUpdaterSupported) {
       setTimeout(() => {
         this._autoCheckForUpdates("Startup");
       }, 3000);

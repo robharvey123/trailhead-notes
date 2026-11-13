@@ -1,4 +1,5 @@
 import React, { Suspense, useState, useEffect, useRef, useCallback } from "react";
+import { TRAILHEAD_LOCAL_ONLY } from "../config/trailhead";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "./ui/button";
@@ -146,7 +147,10 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
   const [invitationToken, setInvitationToken] = useState<string | null>(null);
   const [showSearch, setShowSearch] = useState(false);
   const showDiscarded = useShowDiscarded();
-  const [activeView, setActiveView] = useState<ControlPanelView>("home");
+  // Trailhead: open on the meeting notes list.
+  const [activeView, setActiveView] = useState<ControlPanelView>(
+    TRAILHEAD_LOCAL_ONLY ? "personal-notes" : "home"
+  );
   const [invitationNotesEntry, setInvitationNotesEntry] = useInvitationNotesEntry(
     activeView === "personal-notes"
   );

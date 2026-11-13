@@ -1,0 +1,213 @@
+{
+  "comment": "Default templates for Trailhead Notes. Each is added to the app once, as an ordinary template you can edit or delete under Templates & Actions. Adding a new entry here adds it on the next launch; editing an entry here does not overwrite a template you have already changed in the app.",
+  "templates": [
+    {
+      "id": "general-meeting",
+      "name": "General meeting",
+      "description": "Clear notes for any meeting, built around what you typed",
+      "prompt": "A general business meeting. Follow the order of my notes.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 4 bullets: why the meeting happened and where it landed."
+        },
+        {
+          "heading": "Discussion",
+          "instruction": "Topic subheadings in the order of my notes, each with the detail, numbers and names from the transcript."
+        },
+        {
+          "heading": "Open questions",
+          "instruction": "Anything raised and left unresolved."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    },
+    {
+      "id": "sales-call",
+      "name": "Sales call",
+      "description": "Need, objections, pricing discussed and the next step",
+      "prompt": "A sales call where I am selling to a prospect or customer. Capture their words on need and objections as closely as the transcript allows.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 3 bullets: who the prospect is, what they want and how the call ended."
+        },
+        {
+          "heading": "Need",
+          "instruction": "The problem they are trying to solve, what they use today, and what success looks like for them. Include volumes, timescales and who else is involved in the decision."
+        },
+        {
+          "heading": "Objections",
+          "instruction": "Each concern or objection raised, and how it was answered. Mark any that were left unresolved."
+        },
+        {
+          "heading": "Pricing discussed",
+          "instruction": "Every price, discount, margin, budget or payment term mentioned, with the exact figures and who said them. If no pricing was discussed, say so."
+        },
+        {
+          "heading": "Next step",
+          "instruction": "The single agreed next step, who owns it and when. If none was agreed, say so."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    },
+    {
+      "id": "client-catch-up",
+      "name": "Client catch-up",
+      "description": "Updates, issues and commitments from a client check-in",
+      "prompt": "A regular catch-up with an existing client.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 3 bullets on the state of the relationship and the work."
+        },
+        {
+          "heading": "Updates",
+          "instruction": "Progress and news from each side, grouped by project or workstream."
+        },
+        {
+          "heading": "Issues",
+          "instruction": "Problems, risks and complaints raised, with the context and any agreed fix."
+        },
+        {
+          "heading": "Commitments",
+          "instruction": "What each side said they would do, with dates where given. Keep my commitments and theirs separate."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    },
+    {
+      "id": "one-to-one",
+      "name": "1:1",
+      "description": "Updates, blockers and feedback from a one-to-one",
+      "prompt": "A one-to-one conversation. Keep each person's points attributed to them. Leave out personal matters unless they bear on the work.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 3 bullets: what was covered and where it landed."
+        },
+        {
+          "heading": "Updates",
+          "instruction": "Progress and status changes each person shared, grouped by topic."
+        },
+        {
+          "heading": "Blockers and concerns",
+          "instruction": "What is in the way, and anything either person is worried about."
+        },
+        {
+          "heading": "Feedback",
+          "instruction": "Feedback given in either direction, with the example behind it."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    },
+    {
+      "id": "discovery-call",
+      "name": "Discovery call",
+      "description": "Background, goals, constraints and fit from a first conversation",
+      "prompt": "A first conversation to find out whether and how we could work together. Record what they told me about their situation in their own terms.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 3 bullets: who they are, what they are looking for and whether there is a fit."
+        },
+        {
+          "heading": "Background",
+          "instruction": "Their business, their role, how they found us and what prompted the call."
+        },
+        {
+          "heading": "Goals",
+          "instruction": "What they want to achieve and how they will judge success."
+        },
+        {
+          "heading": "Current situation",
+          "instruction": "What they do today, what is and is not working, and who else they are talking to."
+        },
+        {
+          "heading": "Constraints",
+          "instruction": "Budget, timescale, decision makers, approvals and anything else that limits the options."
+        },
+        {
+          "heading": "Fit and next step",
+          "instruction": "My read on fit, only where I stated it, and the agreed next step."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    },
+    {
+      "id": "supplier-distributor-call",
+      "name": "Supplier or distributor call",
+      "description": "Volumes, pricing, terms, lead times and the next step",
+      "prompt": "A commercial call with a supplier or distributor. Exact figures matter more than anything else here: quote every number with its unit and currency.",
+      "sections": [
+        {
+          "heading": "Summary",
+          "instruction": "2 to 3 bullets: who the call was with, what was being negotiated and where it landed."
+        },
+        {
+          "heading": "Volumes",
+          "instruction": "Quantities, minimum order quantities, forecasts and capacity, with units and periods."
+        },
+        {
+          "heading": "Pricing",
+          "instruction": "Unit prices, price breaks, margins, rebates and currency, with who proposed each figure."
+        },
+        {
+          "heading": "Terms",
+          "instruction": "Payment terms, exclusivity, territory, contract length, returns and any other conditions."
+        },
+        {
+          "heading": "Lead times",
+          "instruction": "Production and delivery lead times, key dates and anything that could delay them."
+        },
+        {
+          "heading": "Next step",
+          "instruction": "The agreed next step, who owns it and when."
+        },
+        {
+          "heading": "Decisions",
+          "instruction": "Only decisions that were actually made or clearly agreed."
+        },
+        {
+          "heading": "Actions",
+          "instruction": "One checkbox per action as `- [ ] Action (Owner, due date)`. Owner and date only where stated."
+        }
+      ]
+    }
+  ]
+}

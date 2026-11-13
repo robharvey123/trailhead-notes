@@ -29,6 +29,8 @@ const FONT_DIR =
 const REQUIRED = process.env.BRAND_FONTS_REQUIRED === "1";
 
 function resolveToken() {
+  // Trailhead: never send a GitHub token to the upstream brand-assets repo.
+  if (process.env.TRAILHEAD_LOCAL_ONLY !== "0") return null;
   const envToken = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
   if (envToken) return envToken;
   try {

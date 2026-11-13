@@ -67,7 +67,19 @@ function normalizeUiLanguage(language) {
 
 const i18nMain = i18next.createInstance();
 
+// Trailhead: rebrand at render time so the locale files stay identical to upstream.
+const trailhead = require("./trailhead");
+if (trailhead.LOCAL_ONLY === true) {
+  i18nMain.use({
+    type: "postProcessor",
+    name: "trailheadBrand",
+    process: (value) =>
+      typeof value === "string" ? value.replace(/OpenWhispr/g, trailhead.APP_NAME) : value,
+  });
+}
+
 void i18nMain.init({
+  postProcess: trailhead.LOCAL_ONLY === true ? ["trailheadBrand"] : false,
   initAsync: false,
   resources: {
     en: {

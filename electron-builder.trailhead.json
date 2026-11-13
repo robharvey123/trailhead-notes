@@ -1,0 +1,28 @@
+{
+  "extends": "./electron-builder.json",
+  "appId": "uk.trailheadholdings.notes",
+  "productName": "Trailhead Notes",
+  "publish": null,
+  "protocols": {
+    "name": "Trailhead Notes Protocol",
+    "schemes": [
+      "trailhead-notes"
+    ]
+  },
+  "mac": {
+    "identity": null,
+    "notarize": false,
+    "hardenedRuntime": false,
+    "target": [
+      "dir"
+    ],
+    "extendInfo": {
+      "LSUIElement": false,
+      "NSMicrophoneUsageDescription": "Trailhead Notes uses the microphone to transcribe your side of meetings and your dictation.",
+      "NSAudioCaptureUsageDescription": "Trailhead Notes records system audio to transcribe the other participants in your calls. Audio is transcribed on this Mac.",
+      "NSAccessibilityUsageDescription": "Trailhead Notes needs accessibility permission to paste dictated text into other applications.",
+      "NSCalendarsUsageDescription": "Trailhead Notes reads your calendar to detect meetings and link notes to events.",
+      "NSCalendarsFullAccessUsageDescription": "Trailhead Notes reads your calendar to detect meetings and link notes to events."
+    }
+  }
+}

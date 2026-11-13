@@ -2,6 +2,8 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { PROMPTS_BY_LOCALE } from "./locales/prompts";
 import { TRANSLATIONS_BY_LOCALE } from "./locales/translations";
+import { TRAILHEAD_APP_NAME, TRAILHEAD_LOCAL_ONLY } from "./config/trailhead";
+import { TRAILHEAD_STRINGS } from "./config/trailheadStrings";
 
 export const SUPPORTED_UI_LANGUAGES = [
   "en",
@@ -103,7 +105,18 @@ const storageLanguage =
 
 const initialLanguage = normalizeUiLanguage(storageLanguage || browserLanguage || "en");
 
+// Trailhead: rebrand at render time so the locale files stay identical to upstream.
+if (TRAILHEAD_LOCAL_ONLY) {
+  i18n.use({
+    type: "postProcessor",
+    name: "trailheadBrand",
+    process: (value: string) =>
+      typeof value === "string" ? value.replace(/OpenWhispr/g, TRAILHEAD_APP_NAME) : value,
+  });
+}
+
 void i18n.use(initReactI18next).init({
+  postProcess: TRAILHEAD_LOCAL_ONLY ? ["trailheadBrand"] : false,
   resources,
   lng: initialLanguage,
   fallbackLng: "en",
@@ -115,5 +128,9 @@ void i18n.use(initReactI18next).init({
   returnEmptyString: true,
   returnNull: false,
 });
+
+if (TRAILHEAD_LOCAL_ONLY) {
+  i18n.addResourceBundle("en", "translation", { trailhead: TRAILHEAD_STRINGS }, true, true);
+}
 
 export default i18n;

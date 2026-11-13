@@ -80,7 +80,9 @@
     "quality-check": "npm run format:check && npm run typecheck",
     "i18n:check": "node scripts/check-i18n.js",
     "preview": "cd src && vite preview",
-    "clean": "node cleanup.js"
+    "clean": "node cleanup.js",
+    "pack:trailhead": "npm run prepack && npm run build:renderer && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir --config electron-builder.trailhead.json && node scripts/trailhead-sign.js",
+    "install:trailhead": "node scripts/trailhead-sign.js --install"
   },
   "keywords": [
     "dictation",

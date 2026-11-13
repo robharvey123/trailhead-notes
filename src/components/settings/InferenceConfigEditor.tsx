@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { TRAILHEAD_LOCAL_ONLY, TRAILHEAD_OLLAMA_BASE_URL } from "../../config/trailhead";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { Cloud, Key, Cpu, Network, Building2, ShieldCheck, AlertTriangle } from "../icons";
@@ -274,7 +275,9 @@ export default function InferenceConfigEditor({
           setApiKey={setField("customApiKey")}
           model={config.model}
           setModel={setModel}
-          baseUrlPlaceholder="http://192.168.1.126:11434/v1"
+          baseUrlPlaceholder={
+            TRAILHEAD_LOCAL_ONLY ? TRAILHEAD_OLLAMA_BASE_URL : "http://192.168.1.126:11434/v1"
+          }
           helpExamples={
             <p className="text-xs text-muted-foreground">
               {t("reasoning.selfHosted.endpointHelp")}

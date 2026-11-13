@@ -3249,6 +3249,12 @@ class IPCHandlers {
         if (format === "txt") {
           const { markdownToPlainText } = await import("./markdownToPlainText.ts");
           exportContent = markdownToPlainText(note.content || "");
+        } else if (require("./trailhead").LOCAL_ONLY === true) {
+          // Trailhead: one document with enhanced notes, raw notes and transcript.
+          exportContent = require("./trailheadExport").buildNoteMarkdown(
+            note,
+            this._buildSpeakerMappings(noteId)
+          );
         } else {
           exportContent = note.enhanced_content || note.content;
         }
@@ -3257,6 +3263,31 @@ class IPCHandlers {
         return { success: true };
       } catch (error) {
         debugLogger.error("Error exporting note", { error: error.message }, "notes");
+        return { success: false, error: error.message };
+      }
+    });
+
+    // Trailhead: the user-editable enhance rules (see trailheadContent.js).
+    ipcMain.handle("trailhead-get-enhance-prompt", () => {
+      try {
+        return require("./trailheadContent").getEnhancePrompt();
+      } catch (error) {
+        debugLogger.error("Error reading enhance prompt", { error: error.message }, "notes");
+        return { prompt: "", path: "" };
+      }
+    });
+
+    // Trailhead: copy the enhanced notes as rich text, for pasting into email.
+    ipcMain.handle("trailhead-copy-note-rich", (_event, noteId) => {
+      try {
+        const note = this.databaseManager.getNote(noteId);
+        if (!note) return { success: false, error: "Note not found" };
+        const { clipboard } = require("electron");
+        const { html, text } = require("./trailheadExport").buildShareable(note);
+        clipboard.write({ html, text });
+        return { success: true };
+      } catch (error) {
+        debugLogger.error("Error copying note", { error: error.message }, "notes");
         return { success: false, error: error.message };
       }
     });
@@ -6714,17 +6745,27 @@ class IPCHandlers {
       return {};
     })();
 
+    // Trailhead: local-only builds have no cloud API or auth server. Every
+    // cloud handler below already fails closed on an empty URL.
+    // Inline require and `=== true`: upstream tests evaluate slices of this file
+    // outside module scope and stub unknown modules with truthy proxies.
+    const trailheadLocalOnly = require("./trailhead").LOCAL_ONLY === true;
+
     const getApiUrl = () =>
-      process.env.OPENWHISPR_API_URL ||
-      process.env.VITE_OPENWHISPR_API_URL ||
-      runtimeEnv.VITE_OPENWHISPR_API_URL ||
-      "";
+      trailheadLocalOnly
+        ? ""
+        : process.env.OPENWHISPR_API_URL ||
+          process.env.VITE_OPENWHISPR_API_URL ||
+          runtimeEnv.VITE_OPENWHISPR_API_URL ||
+          "";
 
     const getAuthUrl = () =>
-      process.env.AUTH_URL ||
-      process.env.VITE_AUTH_URL ||
-      runtimeEnv.VITE_AUTH_URL ||
-      "https://auth.openwhispr.com";
+      trailheadLocalOnly
+        ? ""
+        : process.env.AUTH_URL ||
+          process.env.VITE_AUTH_URL ||
+          runtimeEnv.VITE_AUTH_URL ||
+          "https://auth.openwhispr.com";
 
     const getSessionCookiesFromWindow = async (win) => {
       const scopedUrls = [getAuthUrl(), getApiUrl()].filter(Boolean);
@@ -10181,6 +10222,8 @@ class IPCHandlers {
     const sendMeetingAudio = (audioBuffer, source, synthetic = false, capturedAt = null) => {
       if (this._audioFeaturePolicy.activeFailure("meeting")) return;
       const outboundBuffer = Buffer.isBuffer(audioBuffer) ? audioBuffer : Buffer.from(audioBuffer);
+      // Trailhead: pause drops audio from both channels; also tracks channel health.
+      if (require("./trailheadMeeting").observe(source, outboundBuffer, synthetic) === true) return;
       // Auto-end judges "is anyone audible" from the raw chunk of either
       // channel, before AEC/holdback/muting can swallow it.
       if (!synthetic) {
@@ -10623,7 +10666,10 @@ class IPCHandlers {
       },
     });
 
+    require("./trailheadMeeting").register(ipcMain);
+
     handleAudioFeature("meeting-transcription-start", "meeting", (event, options = {}) => {
+      require("./trailheadMeeting").reset();
       const sessionId =
         typeof options.sessionId === "string" && options.sessionId.length > 0
           ? options.sessionId

@@ -9,9 +9,15 @@ import {
   observeAuthTokenStateEvent,
   prepareAuthRequest,
 } from "./authRequestContext";
+import { TRAILHEAD_LOCAL_ONLY } from "../config/trailhead";
 
-export const AUTH_URL = import.meta.env.VITE_AUTH_URL || "https://auth.openwhispr.com";
-export const authClient = createAuthClient({
+// Trailhead: no auth server in local-only builds. Callers already treat an
+// empty AUTH_URL / null client as "accounts not configured".
+export const AUTH_URL = TRAILHEAD_LOCAL_ONLY
+  ? ""
+  : import.meta.env.VITE_AUTH_URL || "https://auth.openwhispr.com";
+const createConfiguredAuthClient = () =>
+  createAuthClient({
   baseURL: AUTH_URL,
   plugins: [ssoClient()],
   fetchOptions: {
@@ -22,8 +28,11 @@ export const authClient = createAuthClient({
     onResponse: handleAuthRequestResponse,
     onSuccess: handleAuthRequestSuccess,
     onError: handleAuthRequestError,
-  },
-});
+    },
+  });
+export const authClient = (
+  TRAILHEAD_LOCAL_ONLY ? null : createConfiguredAuthClient()
+) as ReturnType<typeof createConfiguredAuthClient>;
 
 let authRefetchTimer: ReturnType<typeof setTimeout> | null = null;
 window.electronAPI?.onAuthTokenStateChanged?.((state) => {
@@ -34,7 +43,7 @@ window.electronAPI?.onAuthTokenStateChanged?.((state) => {
   if (authRefetchTimer) clearTimeout(authRefetchTimer);
   authRefetchTimer = setTimeout(() => {
     authRefetchTimer = null;
-    authClient.$store.notify("$sessionSignal");
+    authClient?.$store.notify("$sessionSignal");
   }, 0);
 });
 

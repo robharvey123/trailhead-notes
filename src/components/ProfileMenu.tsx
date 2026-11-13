@@ -1,4 +1,5 @@
 import React from "react";
+import { TRAILHEAD_LOCAL_ONLY } from "../config/trailhead";
 import { useTranslation } from "react-i18next";
 import { CreditCard, Gift, LogOut, UserCircle } from "./icons";
 import MemberAvatar from "./MemberAvatar";
@@ -37,6 +38,8 @@ export default function ProfileMenu({
 
   // Until the session settles a signed-in user reads as signed out; hold the slot instead of
   // flashing Sign in.
+  // Trailhead: there is no account, so there is no profile button.
+  if (TRAILHEAD_LOCAL_ONLY) return <></>;
   if (!isLoaded) return <span aria-hidden="true" className="h-8 w-8 shrink-0" />;
 
   // Signed out there is nothing to choose between: Profile is where sign-in lives.

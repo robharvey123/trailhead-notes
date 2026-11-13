@@ -88,6 +88,7 @@ export function resolveTemplate(
 ): ActionItem | null {
   return (
     templates.find((a) => a.client_id === clientId) ??
+    templates.find((a) => a.client_id === "trailhead:general-meeting") ??
     templates.find((a) => a.translation_key === GENERATE_NOTES_KEY) ??
     templates[0] ??
     null

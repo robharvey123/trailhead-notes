@@ -1,4 +1,5 @@
 import { SIGN_IN_PROMPTED_AT_KEY } from "../../utils/requestSignIn";
+import { TRAILHEAD_LOCAL_ONLY } from "../../config/trailhead.ts";
 import { PENDING_LOCAL_MODELS_KEY } from "./pendingLocalModels";
 import type { PermissionGuideId } from "../../types/permissionGuide";
 
@@ -201,9 +202,9 @@ export function createOnboardingResumeState(): OnboardingResumeState {
 export function createOnboardingSession(): OnboardingSession {
   return {
     version: ONBOARDING_FLOW_VERSION,
-    currentStepId: "auth",
+    currentStepId: TRAILHEAD_LOCAL_ONLY ? "permissions" : "auth",
     history: [],
-    authPath: null,
+    authPath: TRAILHEAD_LOCAL_ONLY ? "guest" : null,
     setupMode: null,
     selfHostedRequested: false,
     screenContextRequested: false,
@@ -237,7 +238,12 @@ export function getOnboardingRoute(context: OnboardingRouteContext): OnboardingS
         // finalizeOnboarding registers dictationHotkey either way, and skipping
         // these steps shipped users who neither granted the mic nor knew their
         // trigger key.
-        (["auth", "permissions", "dictation-hotkey", "setup-choice"] as OnboardingStepId[])
+        ([
+          ...(TRAILHEAD_LOCAL_ONLY ? [] : ["auth"]),
+          "permissions",
+          "dictation-hotkey",
+          "setup-choice",
+        ] as OnboardingStepId[])
       : [
           ...ACCOUNT_ROUTE,
           ...(context.agentAllowed

@@ -3,7 +3,8 @@ import { FileText, Plus } from "../../icons";
 import { useTranslation } from "react-i18next";
 import { useUiLocale } from "../../../hooks/useUiLocale";
 import MemberAvatar from "../../MemberAvatar";
-import { groupItemsByDate } from "../../../utils/dateGrouping";
+import { groupItemsByDate, groupItemsByDay } from "../../../utils/dateGrouping";
+import { TRAILHEAD_LOCAL_ONLY } from "../../../config/trailhead";
 import { formatRelativeTime } from "../../../utils/dateFormatting";
 import { useSpaceRoster } from "../../../hooks/useSpaceRoster";
 import { useAuth } from "../../../hooks/useAuth";
@@ -34,7 +35,19 @@ export function OverviewNoteList({
   const isTeamSpace = space.kind === "team";
   const roster = useSpaceRoster(isTeamSpace ? space.cloud_space_id : null);
 
-  const groups = useMemo(() => groupItemsByDate(notes, (n) => n.updated_at, t), [notes, t]);
+  const groups = useMemo(
+    () =>
+      TRAILHEAD_LOCAL_ONLY
+        ? // Trailhead: one group per day, by when the meeting note was created.
+          groupItemsByDay(
+            notes,
+            (n) => n.created_at,
+            { today: t("trailhead.days.today"), yesterday: t("trailhead.days.yesterday") },
+            locale
+          )
+        : groupItemsByDate(notes, (n) => n.updated_at, t),
+    [notes, t, locale]
+  );
 
   if (notes.length === 0) {
     return (

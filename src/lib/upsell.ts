@@ -1,4 +1,5 @@
 import type { ProviderStore, StoreBilling } from "./usageStore.ts";
+import { TRAILHEAD_LOCAL_ONLY } from "../config/trailhead.ts";
 
 export type UpsellDecision = "show" | "hide" | "unknown";
 
@@ -16,6 +17,8 @@ export function decideUpsell({
   hasPaidAccess,
   isPastDue,
 }: UpsellInput): UpsellDecision {
+  // Trailhead: there is no plan to sell in a local-only build.
+  if (TRAILHEAD_LOCAL_ONLY) return "hide";
   if (!authLoaded) return "unknown";
   // Signed out there is no usage response to await; the upsell is the point.
   if (!isSignedIn) return "show";

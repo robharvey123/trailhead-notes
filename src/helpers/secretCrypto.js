@@ -4,7 +4,9 @@ const path = require("path");
 const { app, safeStorage } = require("electron");
 const debugLogger = require("./debugLogger");
 
-const SERVICE = "OpenWhispr";
+const trailhead = require("./trailhead");
+
+const SERVICE = trailhead.LOCAL_ONLY === true ? trailhead.KEYCHAIN_SERVICE : "OpenWhispr";
 const ACCOUNT = "secrets-master-key";
 const ALGO = "aes-256-gcm";
 const IV_LEN = 12;

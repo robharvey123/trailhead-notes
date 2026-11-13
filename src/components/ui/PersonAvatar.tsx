@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { cn } from "../lib/utils";
+import { TRAILHEAD_LOCAL_ONLY } from "../../config/trailhead";
 
 function getInitial(displayName: string | null, email: string | null): string {
   return (displayName || email || "?").charAt(0).toUpperCase();
@@ -44,7 +45,8 @@ export default function PersonAvatar({
     };
   }, [email]);
 
-  if (hash && !failed) {
+  // Trailhead: no Gravatar lookups; they leak a hash of the attendee email.
+  if (hash && !failed && !TRAILHEAD_LOCAL_ONLY) {
     return (
       <img
         src={`https://www.gravatar.com/avatar/${hash}?d=404&s=${Math.min(512, size * 2)}`}

@@ -978,6 +978,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
   meetingTranscriptionStop: (expectedSessionId) =>
     ipcRenderer.invoke("meeting-transcription-stop", expectedSessionId),
   meetingTranscriptionCancel: () => ipcRenderer.invoke("meeting-transcription-cancel"),
+  // Trailhead: pause/resume and channel health for the current recording.
+  trailheadMeetingSetPaused: (paused) => ipcRenderer.invoke("trailhead-meeting-set-paused", paused),
+  trailheadMeetingStatus: () => ipcRenderer.invoke("trailhead-meeting-status"),
+  trailheadGetEnhancePrompt: () => ipcRenderer.invoke("trailhead-get-enhance-prompt"),
+  trailheadCopyNoteRich: (noteId) => ipcRenderer.invoke("trailhead-copy-note-rich", noteId),
   onMeetingTranscriptionSegment: registerListener(
     "meeting-transcription-segment",
     (callback) => (_event, data) => callback(data)

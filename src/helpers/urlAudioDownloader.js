@@ -988,7 +988,7 @@ async function downloadYouTube(url, onProgress, abortSignal) {
     }
 
     // Throttled background self-update for next time (never awaited).
-    maybeUpdateYtDlp();
+    if (require("./trailhead").LOCAL_ONLY !== true) maybeUpdateYtDlp();
 
     onProgress?.({ stage: "ready", percent: 100, title });
 

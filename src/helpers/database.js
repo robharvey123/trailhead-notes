@@ -15,6 +15,7 @@ const { randomUUID } = require("crypto");
 const { isDeepStrictEqual } = require("util");
 const noteUndo = require("./noteUndo");
 const debugLogger = require("./debugLogger");
+const trailhead = require("./trailhead");
 const { buildNoteSearchQuery } = require("./noteSearch");
 const { normalizeStoredSpeakerCount } = require("./speakerCount");
 const { parseEventTime } = require("./calendarAvailability");
@@ -898,6 +899,9 @@ class DatabaseManager {
         .all();
       const setActionClientId = this.db.prepare("UPDATE actions SET client_id = ? WHERE id = ?");
       for (const row of actionsWithoutClientId) setActionClientId.run(randomUUID(), row.id);
+
+      // Trailhead: seed the default templates as ordinary, editable rows.
+      if (trailhead.LOCAL_ONLY === true) require("./trailheadContent").seedTemplates(this.db);
       this.db.exec(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_actions_client_id ON actions(client_id) WHERE client_id IS NOT NULL"
       );
@@ -5339,6 +5343,9 @@ class DatabaseManager {
       return this.db
         .prepare("SELECT * FROM actions ORDER BY sort_order ASC, created_at ASC")
         .all()
+        // Trailhead: its own templates replace the upstream built-in ones. The
+        // built-in rows stay in the table so upstream's seeding is undisturbed.
+        .filter((row) => !(trailhead.LOCAL_ONLY === true && row.is_builtin && row.kind === "template"))
         .map(toActionItem);
     } catch (error) {
       debugLogger.error("Error getting actions", { error: error.message }, "notes");
