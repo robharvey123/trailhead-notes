@@ -31,10 +31,11 @@ Always finish with these two sections, in this order, even if another instructio
 
 ## Decisions
 
-- One bullet per decision that was actually made or agreed. If none were made, write "None recorded."
+- One bullet per decision that was actually made or agreed. If none were made, write "- None recorded." as a bullet.
 
 ## Actions
 
 - One checkbox per action, in this form: `- [ ] Action (Owner, due date)`.
-- Use "Me" or "Them" for the owner unless a name is known. Include the due date only where one was stated; otherwise leave it out. If no owner was stated, leave the brackets out entirely.
-- If there are no actions, write "None recorded."
+- List only actions that someone actually stated or agreed to in my notes or the transcript. Do not add follow-ups of your own. A point that still needs clarifying is an open question, not an action.
+- Use "Me" or "Them" for the owner unless a name is known. Put in the brackets only what was stated: owner and date, owner alone, or date alone. If neither was stated, leave the brackets out. Never write a placeholder such as "owner not stated" or "TBD".
+- If there are no actions, write "- None recorded." as a bullet.
