@@ -10226,8 +10226,12 @@ class IPCHandlers {
     const sendMeetingAudio = (audioBuffer, source, synthetic = false, capturedAt = null) => {
       if (this._audioFeaturePolicy.activeFailure("meeting")) return;
       const outboundBuffer = Buffer.isBuffer(audioBuffer) ? audioBuffer : Buffer.from(audioBuffer);
-      // Trailhead: pause drops audio from both channels; also tracks channel health.
-      if (this._trailheadMeeting?.observe(source, outboundBuffer, synthetic) === true) return;
+      // Trailhead: while paused, both channels carry silence. The chunk still
+      // flows on, because the capture watchdog below treats a gap in delivery
+      // as a stalled tap and restarts it. Also tracks channel health.
+      if (this._trailheadMeeting?.observe(source, outboundBuffer, synthetic) === true) {
+        outboundBuffer.fill(0);
+      }
       // Auto-end judges "is anyone audible" from the raw chunk of either
       // channel, before AEC/holdback/muting can swallow it.
       if (!synthetic) {

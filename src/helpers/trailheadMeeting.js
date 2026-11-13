@@ -1,7 +1,9 @@
 // Trailhead Notes: pause and channel-health state for the current meeting
 // recording. Both the microphone and the system audio tap flow through one
 // function in ipcHandlers (sendMeetingAudio), which asks this module whether to
-// drop the chunk and lets it note what each channel has delivered.
+// silence the chunk and lets it note what each channel has delivered. A paused
+// chunk is zeroed, not dropped: upstream restarts the system audio tap when
+// chunks stop arriving, and the voice gate discards silence anyway.
 //
 // Why channel health: when macOS has not granted System Audio Recording, the
 // tap still starts and reports success, but delivers digital silence. Tracking
@@ -35,7 +37,7 @@ function hasSignal(buffer) {
   return false;
 }
 
-/** Returns true when the chunk must be dropped (recording is paused). */
+/** Returns true when the chunk must be silenced (recording is paused). */
 function observe(source, buffer, synthetic) {
   if (state.paused) return true;
   if (synthetic) return false;

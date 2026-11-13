@@ -127,7 +127,7 @@ test("channel health tracks whether the other side was heard", () => {
   assert.equal(meeting.status().systemAudioHeard, false, "reset clears the previous session");
 });
 
-test("pause drops audio from both channels until resumed, and a new session starts unpaused", async () => {
+test("pause silences both channels until resumed, and a new session starts unpaused", async () => {
   const handlers = {};
   meeting.register({ handle: (channel, fn) => (handlers[channel] = fn) });
   const chunk = Buffer.alloc(4800, 1);
