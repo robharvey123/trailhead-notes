@@ -22,6 +22,8 @@ import "@fontsource-variable/inter/opsz.css";
 import "@fontsource-variable/caveat";
 import "./brandFonts";
 import "./index.css";
+// Trailhead: brand tokens, applied only when <html data-trailhead> is set.
+import "./styles/trailhead.css";
 
 bindDocumentLanguage(i18n, document.documentElement, import.meta.hot);
 

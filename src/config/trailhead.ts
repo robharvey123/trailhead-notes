@@ -123,4 +123,6 @@ seedTrailheadDefaults();
 
 if (TRAILHEAD_LOCAL_ONLY && typeof document !== "undefined") {
   document.title = TRAILHEAD_APP_NAME;
+  // Switches on the brand theme in src/styles/trailhead.css.
+  document.documentElement.setAttribute("data-trailhead", "");
 }

@@ -716,6 +716,11 @@ function initializeCoreManagers() {
     windowManager.hotkeyManager.nativeListenerProbe = () => windowsKeyManager.checkAvailability();
   }
 
+  // Trailhead: the Trailhead OS link (send tasks, time and notes on request).
+  if (TRAILHEAD_LOCAL_ONLY) {
+    require("./src/helpers/trailheadOs").register(ipcMain, { environmentManager, databaseManager });
+  }
+
   // IPC handlers must be registered before window content loads
   ipcHandlers = new IPCHandlers({
     environmentManager,

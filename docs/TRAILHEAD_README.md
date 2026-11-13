@@ -9,7 +9,7 @@ For personal use. Not distributed. Upstream's licence and attribution are unchan
 One flag makes every difference: `LOCAL_ONLY` in `src/helpers/trailhead.js` (main process) and `TRAILHEAD_LOCAL_ONLY` in `src/config/trailhead.ts` (window). With it on:
 
 - No sign-in, account, plans or upgrade prompts.
-- No calls to OpenWhispr Cloud, the upstream auth server, the upstream update feed or Gravatar.
+- No calls to OpenWhispr Cloud, the upstream auth server, the upstream update feed or Gravatar. The only hosts contacted are your LLM provider and, when you press Send to OS, Trailhead OS.
 - Speech-to-text is on-device only. Cloud speech-to-text is hidden.
 - Meetings is the first screen. Dictation is still there, further down the sidebar.
 - Notes are enhanced by Anthropic with your own key, using your rules and templates.
@@ -79,6 +79,26 @@ Settings, then Language Models. Each tab (Note Formatting, Chat, and the dictati
 
 Keys are never written to the database or to settings.
 
+## Trailhead OS link
+
+**Send to OS** on a note opens one dialog with three optional steps:
+
+- **Create tasks** from the Actions in the enhanced notes. Each ticked action becomes a task in the workstream you choose, with the due date where one was stated and the owner in the description.
+- **Log time** for the meeting against an engagement. The minutes default to the recording length and can be changed. If the entry takes the engagement past its included hours, the dialog says so.
+- **File notes** on an account or engagement as a "meeting" touchpoint. Only the enhanced notes are sent. Your raw notes and the transcript stay on the Mac.
+
+Nothing is sent until you press Send, and requests go only to `app.trailheadholdings.uk`. A failed step does not stop the others; the dialog lists what worked.
+
+The first time, the dialog asks for your Cowork API key. It is stored encrypted alongside the Anthropic key and never shown again. To replace it, delete `~/Library/Application Support/Trailhead Notes/secure-keys/TRAILHEAD_OS_API_KEY.enc` and reopen the dialog.
+
+The code is in `src/helpers/trailheadOs.js` (API client and the logic) and `src/components/trailhead/TrailheadOsDialog.tsx`. Workstream names are a list at the top of `trailheadOs.js`.
+
+## Branding
+
+The colours and font are set in `src/styles/trailhead.css`: navy `#0F172A` for buttons and headings, sky blue `#0EA5E9` for accents, Inter throughout. Light and dark modes both work.
+
+The app icon is drawn by `scripts/trailhead-icon.swift`. To change it, edit that file and run `./scripts/trailhead-icon.sh`, then rebuild. The in-app logo is `src/components/trailhead/TrailheadMark.tsx`.
+
 ## Calendar
 
 See [TRAILHEAD_CALENDAR.md](TRAILHEAD_CALENDAR.md). Apple Calendar works locally with no setup outside the Mac. Direct Google sync is left off.
@@ -104,7 +124,7 @@ Signing uses the first code signing certificate in your login keychain (currentl
 ### Tests
 
 ```bash
-node --import tsx --test test/trailhead/trailhead.test.js
+node --import tsx --test test/trailhead/*.test.js
 ```
 
 Upstream's full suite (`npm test`) takes over 20 minutes on this Mac. On a clean v1.11.0 checkout, 39 of its tests already fail here; the Trailhead changes add no further failures in the files they touch.
@@ -137,7 +157,9 @@ Upstream files with Trailhead edits, most likely to conflict first:
 | `src/helpers/database.js` | Template seeding, built-in templates hidden |
 | `src/components/controlPanelNav.ts`, `ControlPanel.tsx`, `SettingsModal.tsx`, `ProfileMenu.tsx` | Meetings first; account screens hidden |
 | `src/components/onboarding/flow.ts` | No sign-in step |
-| `src/updater.js`, `src/i18n.ts`, `src/helpers/i18nMain.js`, `preload.js`, `package.json` | Small guards and additions |
+| `src/AppRouter.jsx`, `src/components/onboarding/OnboardingShell.tsx`, `src/components/dictation/BrandMarkIcon.tsx` | Trailhead logo mark |
+| `src/helpers/environment.js` | One extra encrypted secret, the Trailhead OS key |
+| `src/updater.js`, `src/i18n.ts`, `src/helpers/i18nMain.js`, `src/main.jsx`, `preload.js`, `package.json` | Small guards and additions |
 
 After a merge, run the Trailhead tests, then check three things in the installed app: it opens with no sign-in, a recording captures both sides, and Enhance notes works. Upstream's tests evaluate slices of `ipcHandlers.js` in isolation, which is why the hooks there use `this._trailheadMeeting` and inline `require` calls; keep that shape when resolving conflicts.
 

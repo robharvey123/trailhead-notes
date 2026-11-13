@@ -3483,6 +3483,14 @@ declare global {
       // Trailhead additions
       trailheadMeetingSetPaused?: (paused: boolean) => Promise<TrailheadMeetingStatus>;
       trailheadMeetingStatus?: () => Promise<TrailheadMeetingStatus>;
+      trailheadOsStatus?: () => Promise<TrailheadOsStatus>;
+      trailheadOsSetKey?: (key: string) => Promise<{ success: boolean; error?: string }>;
+      trailheadOsLookup?: (accountQuery: string) => Promise<TrailheadOsLookup>;
+      trailheadOsPrepare?: (noteId: number) => Promise<TrailheadOsPrepared>;
+      trailheadOsSend?: (
+        noteId: number,
+        options: TrailheadOsSendOptions
+      ) => Promise<{ success: boolean; error?: string; results?: TrailheadOsSendResults }>;
       trailheadGetEnhancePrompt?: () => Promise<{ prompt: string; path: string }>;
       trailheadCopyNoteRich?: (noteId: number) => Promise<{ success: boolean; error?: string }>;
       meetingTranscriptionSend?: (
@@ -4028,4 +4036,59 @@ export interface TrailheadMeetingStatus {
   systemAudioReceiving: boolean;
   systemAudioHeard: boolean;
   micHeard: boolean;
+}
+
+export interface TrailheadOsStatus {
+  configured: boolean;
+  baseUrl: string;
+  workstreams: Array<{ slug: string; label: string }>;
+}
+
+export interface TrailheadOsAction {
+  title: string;
+  owner: string | null;
+  dueText: string | null;
+  dueDate: string | null;
+  done: boolean;
+}
+
+export interface TrailheadOsEngagement {
+  id: string;
+  code: string;
+  name: string;
+  status: string;
+  accountId: string | null;
+  accountName: string;
+}
+
+export interface TrailheadOsLookup {
+  success: boolean;
+  error?: string;
+  code?: string | null;
+  accounts?: Array<{ id: string; name: string }>;
+  engagements?: TrailheadOsEngagement[];
+}
+
+export interface TrailheadOsPrepared {
+  success: boolean;
+  error?: string;
+  title?: string;
+  hasEnhanced?: boolean;
+  minutes?: number;
+  actions?: TrailheadOsAction[];
+}
+
+export interface TrailheadOsSendOptions {
+  workstream: string;
+  accountId: string | null;
+  engagementId: string | null;
+  tasks: TrailheadOsAction[];
+  logMinutes: number;
+  fileNotes: boolean;
+}
+
+export interface TrailheadOsSendResults {
+  tasks: Array<{ title: string; ok: boolean; id?: string | null; error?: string }>;
+  time: { ok: boolean; minutes?: number; warning?: unknown; error?: string } | null;
+  notes: { ok: boolean; error?: string } | null;
 }

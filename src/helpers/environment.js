@@ -18,6 +18,8 @@ const SECRET_KEYS = [
   "BEDROCK_SESSION_TOKEN",
   "AZURE_OPENAI_API_KEY",
   "VERTEX_API_KEY",
+  // Trailhead: Cowork API key for the Trailhead OS link (see trailheadOs.js).
+  "TRAILHEAD_OS_API_KEY",
 ];
 
 const SECRET_KEY_SET = new Set(SECRET_KEYS);

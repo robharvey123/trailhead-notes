@@ -22,7 +22,9 @@
       "NSAudioCaptureUsageDescription": "Trailhead Notes records system audio to transcribe the other participants in your calls. Audio is transcribed on this Mac.",
       "NSAccessibilityUsageDescription": "Trailhead Notes needs accessibility permission to paste dictated text into other applications.",
       "NSCalendarsUsageDescription": "Trailhead Notes reads your calendar to detect meetings and link notes to events.",
-      "NSCalendarsFullAccessUsageDescription": "Trailhead Notes reads your calendar to detect meetings and link notes to events."
-    }
+      "NSCalendarsFullAccessUsageDescription": "Trailhead Notes reads your calendar to detect meetings and link notes to events.",
+      "CFBundleIconFile": "icon.icns"
+    },
+    "icon": "src/assets/trailhead/icon.icns"
   }
 }

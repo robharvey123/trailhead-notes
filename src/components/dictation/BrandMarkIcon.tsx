@@ -1,3 +1,5 @@
+import { TRAILHEAD_LOCAL_ONLY } from "../../config/trailhead";
+import { TrailheadMark } from "../trailhead/TrailheadMark";
 import React from "react";
 
 interface BrandMarkIconProps {
@@ -10,6 +12,7 @@ interface BrandMarkIconProps {
  * neutral foreground treatment of the surface that contains it.
  */
 export function BrandMarkIcon({ size = 24, className }: BrandMarkIconProps) {
+  if (TRAILHEAD_LOCAL_ONLY) return <TrailheadMark size={size} className={className} />;
   return (
     <svg
       width={size}

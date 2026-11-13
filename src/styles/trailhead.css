@@ -1,0 +1,52 @@
+/* Trailhead Notes: brand theme.
+ *
+ * Overrides the upstream colour and type tokens when <html data-trailhead> is
+ * set (src/config/trailhead.ts sets it when the local-only flag is on). Every
+ * upstream component reads these tokens, so nothing else needs restyling.
+ *
+ * The palette is the Trailhead logo: navy bars with one sky-blue accent bar.
+ *   navy  #0F172A   primary surfaces, buttons and headings
+ *   blue  #0EA5E9   accent: focus rings, highlights, the hero wash
+ *
+ * White text on the sky blue fails contrast, so buttons are navy in light mode
+ * and a deeper blue in dark mode, and the sky blue is kept for accents.
+ */
+
+:root[data-trailhead] {
+  --color-primary: #0f172a;
+  --color-primary-foreground: #ffffff;
+  --color-ring: #0ea5e9;
+  --color-accent: #0ea5e9;
+  --color-accent-foreground: #0f172a;
+  --color-foreground: #0f172a;
+  --color-card-foreground: #0f172a;
+  --color-brand-link: #0369a1;
+
+  --gradient-brand-glass: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  --shadow-brand-glass:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.14), 0 1px 2px 0 rgb(15 23 42 / 0.3);
+  --shadow-brand-tile: var(--shadow-brand-glass), 0 10px 24px -8px rgb(15 23 42 / 0.45);
+
+  /* Inter is already bundled (see main.jsx). Noto Sans stays as the fallback
+     for scripts Inter does not cover. */
+  --font-family-sans:
+    "Inter Variable", "Inter", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+  --font-family-display: var(--font-family-sans);
+}
+
+:root[data-trailhead].dark {
+  --color-primary: #38bdf8;
+  --color-primary-foreground: #0f172a;
+  --color-ring: #38bdf8;
+  --color-accent: #0ea5e9;
+  --color-accent-foreground: #0f172a;
+  --color-foreground: oklch(0.93 0 0);
+  --color-card-foreground: oklch(0.93 0 0);
+  --color-brand-link: #7dd3fc;
+
+  --gradient-brand-glass: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  --shadow-brand-glass:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.18), 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-brand-tile: var(--shadow-brand-glass), 0 10px 24px -8px rgb(0 0 0 / 0.6);
+}

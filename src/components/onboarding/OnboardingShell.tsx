@@ -8,6 +8,8 @@ import { useTranslation } from "react-i18next";
 import { getPlatform } from "../../utils/platform";
 import { useWindowControls } from "../../hooks/useWindowControls";
 import { DitheredHero } from "./DitheredHero";
+import { TRAILHEAD_LOCAL_ONLY } from "../../config/trailhead";
+import { TrailheadMark } from "../trailhead/TrailheadMark";
 // Imported (not referenced by path) so Vite fingerprints it and it resolves
 // under the packaged app's file:// origin. See .onboarding-canvas.
 import onboardingBackgroundLight from "@/assets/onboarding-bg-light.svg";
@@ -404,6 +406,8 @@ export function CompactOnboardingFrame({
 }
 
 export function BrandMark({ className = "" }: { className?: string }) {
+  // Trailhead: the bars mark, inset so it sits like the upstream glyph.
+  if (TRAILHEAD_LOCAL_ONLY) return <TrailheadMark className={cn(className, "scale-[0.62]")} />;
   return (
     <svg
       className={className}

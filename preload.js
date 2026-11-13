@@ -981,6 +981,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Trailhead: pause/resume and channel health for the current recording.
   trailheadMeetingSetPaused: (paused) => ipcRenderer.invoke("trailhead-meeting-set-paused", paused),
   trailheadMeetingStatus: () => ipcRenderer.invoke("trailhead-meeting-status"),
+  trailheadOsStatus: () => ipcRenderer.invoke("trailhead-os-status"),
+  trailheadOsSetKey: (key) => ipcRenderer.invoke("trailhead-os-set-key", key),
+  trailheadOsLookup: (accountQuery) => ipcRenderer.invoke("trailhead-os-lookup", accountQuery),
+  trailheadOsPrepare: (noteId) => ipcRenderer.invoke("trailhead-os-prepare", noteId),
+  trailheadOsSend: (noteId, options) => ipcRenderer.invoke("trailhead-os-send", noteId, options),
   trailheadGetEnhancePrompt: () => ipcRenderer.invoke("trailhead-get-enhance-prompt"),
   trailheadCopyNoteRich: (noteId) => ipcRenderer.invoke("trailhead-copy-note-rich", noteId),
   onMeetingTranscriptionSegment: registerListener(
