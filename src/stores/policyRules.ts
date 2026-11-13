@@ -2,7 +2,7 @@ import type { InferenceMode, ShareVisibility } from "../types/electron";
 import type { OrgPolicy, PolicyScope } from "../types/policy";
 import type { SettingsState } from "./settingsStore";
 import { compareAppVersions } from "../utils/version.ts";
-import { TRAILHEAD_HIDDEN_MODES, TRAILHEAD_LOCAL_ONLY } from "../config/trailhead.ts";
+import { isTrailheadHiddenMode, TRAILHEAD_LOCAL_ONLY } from "../config/trailhead.ts";
 // The registry JSON directly (like policyValidation.js), NOT ModelRegistry:
 // that module pulls the settings/identity stores, whose module scope needs
 // real browser globals, and this file is imported by node-run sync tests.
@@ -144,7 +144,7 @@ export function isModeAllowedByPolicy(
   mode: InferenceMode
 ): boolean {
   // Trailhead: hosted modes are never available in a local-only build.
-  if (TRAILHEAD_LOCAL_ONLY && TRAILHEAD_HIDDEN_MODES.has(mode)) return false;
+  if (isTrailheadHiddenMode(scope, mode)) return false;
   return managedPolicyDecision(state, (policy) => policy[scope].allowedModes.includes(mode));
 }
 
@@ -566,7 +566,7 @@ export function filterModeOptionsByPolicy<T extends { id: InferenceMode }>(
 ): T[] {
   if (state.status === "idle" || state.status === "unmanaged") {
     return TRAILHEAD_LOCAL_ONLY
-      ? options.filter((option) => !TRAILHEAD_HIDDEN_MODES.has(option.id))
+      ? options.filter((option) => !isTrailheadHiddenMode(scope, option.id))
       : options;
   }
   if (state.status !== "managed" || !state.policy) return [];

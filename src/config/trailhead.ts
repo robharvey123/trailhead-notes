@@ -20,6 +20,20 @@ export const TRAILHEAD_APP_NAME = "Trailhead Notes";
 /** Inference modes that route through a hosted OpenWhispr or enterprise backend. */
 export const TRAILHEAD_HIDDEN_MODES: ReadonlySet<string> = new Set(["openwhispr", "enterprise"]);
 
+/**
+ * Cloud speech-to-text stays hidden so no audio can leave the machine by
+ * accident. Build with VITE_TRAILHEAD_CLOUD_TRANSCRIPTION=1 to offer it.
+ */
+export const TRAILHEAD_CLOUD_TRANSCRIPTION =
+  !!viteEnv && viteEnv.VITE_TRAILHEAD_CLOUD_TRANSCRIPTION === "1";
+
+/** Whether a mode is hidden for a settings scope ("transcription" or "llm"). */
+export function isTrailheadHiddenMode(scope: string, mode: string): boolean {
+  if (!TRAILHEAD_LOCAL_ONLY) return false;
+  if (TRAILHEAD_HIDDEN_MODES.has(mode)) return true;
+  return scope === "transcription" && mode === "providers" && !TRAILHEAD_CLOUD_TRANSCRIPTION;
+}
+
 /** Default Anthropic model for note enhancement and chat. */
 export const TRAILHEAD_DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5";
 
@@ -86,6 +100,19 @@ function seedTrailheadDefaults(): void {
     }
     for (const [key, value] of Object.entries(ENFORCED)) {
       if (localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+    }
+    // A transcription scope left on a hidden mode goes back to on-device.
+    const scopes: Array<[string, string]> = [
+      ["transcriptionMode", "useLocalWhisper"],
+      ["meetingTranscriptionMode", "meetingUseLocalWhisper"],
+      ["uploadTranscriptionMode", "uploadUseLocalWhisper"],
+    ];
+    for (const [modeKey, localKey] of scopes) {
+      const mode = localStorage.getItem(modeKey);
+      if (mode && isTrailheadHiddenMode("transcription", mode)) {
+        localStorage.setItem(modeKey, "local");
+        localStorage.setItem(localKey, "true");
+      }
     }
   } catch {
     // localStorage unavailable: the store falls back to its own defaults.
