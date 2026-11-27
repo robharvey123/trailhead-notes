@@ -38,6 +38,11 @@ export const TRAILHEAD_STRINGS = {
   enhance: {
     button: "Enhance notes",
   },
+  googleCalendar: {
+    connectFailed: "Google Calendar isn't available here",
+    connectFailedDescription:
+      "This build has no Google sign-in set up. Connect Apple Calendar instead. Add your Google account to the Mac's Calendar app (System Settings, Internet Accounts, Google, tick Calendars) and its events come through Apple Calendar.",
+  },
   os: {
     button: "Send to OS",
     title: "Send to Trailhead OS",

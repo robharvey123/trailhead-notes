@@ -6062,15 +6062,41 @@ class IPCHandlers {
             ...(useTemperature ? { temperature: config?.temperature ?? 0.3 } : {}),
           };
 
-          const response = await proxyFetch("https://api.anthropic.com/v1/messages", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "X-API-Key": apiKey,
-              "anthropic-version": "2023-06-01",
-            },
-            body: JSON.stringify(requestBody),
-          });
+          const sendAnthropic = () =>
+            proxyFetch("https://api.anthropic.com/v1/messages", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-API-Key": apiKey,
+                "anthropic-version": "2023-06-01",
+              },
+              body: JSON.stringify(requestBody),
+            });
+          let response = await sendAnthropic();
+          // Trailhead: a long meeting is sent in parts, and back-to-back parts
+          // can briefly pass a per-minute input-token cap. Wait as long as
+          // Anthropic asks (up to a minute) and try again, a few times.
+          if (require("./trailhead").LOCAL_ONLY === true) {
+            for (
+              let attempt = 0;
+              attempt < 4 && (response.status === 429 || response.status === 529);
+              attempt += 1
+            ) {
+              const retryAfter = Number(response.headers.get("retry-after"));
+              const waitSeconds = Math.min(
+                60,
+                Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 15 * (attempt + 1)
+              );
+              debugLogger.warn("Anthropic busy or rate limited, retrying", {
+                status: response.status,
+                attempt: attempt + 1,
+                waitSeconds,
+                inputChars: text.length,
+              });
+              await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+              response = await sendAnthropic();
+            }
+          }
 
           if (!response.ok) {
             const errorText = await response.text();

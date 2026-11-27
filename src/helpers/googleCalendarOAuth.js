@@ -20,6 +20,16 @@ class GoogleCalendarOAuth {
   }
 
   startOAuthFlow() {
+    if (!this.getClientId() || !this.getClientSecret()) {
+      return Promise.reject(
+        Object.assign(
+          new Error(
+            "Google Calendar sign-in is not set up in this build (no GOOGLE_CALENDAR_CLIENT_ID). Connect Apple Calendar instead: Google calendars added to the macOS Calendar app sync through it."
+          ),
+          { code: "gcal_not_configured" }
+        )
+      );
+    }
     return runOAuthLoopbackFlow({
       errorParam: "gcal_error",
       buildAuthUrl: (redirectUri, state, codeChallenge) => {

@@ -31,3 +31,21 @@ export function sanitiseTrailheadOutput(text: string): string {
     .replace(/\s+[–—]\s+/g, ", ")
     .replace(/[–—]/g, "-");
 }
+
+/**
+ * Anthropic accounts on the lower usage tiers cap input at about 30,000 tokens
+ * a minute, so a long meeting sent in one request is refused with a 429 every
+ * time. Above this size a transcript is summarised in parts instead, with each
+ * request kept well under that cap.
+ */
+export const TRAILHEAD_SPLIT_THRESHOLD_TOKENS = 20_000;
+const TRAILHEAD_CLOUD_PART_CONTEXT_TOKENS = 24_000;
+
+/** The part budget for a cloud provider that needs long meetings split, or null. */
+export function trailheadCloudSplitBudget(
+  provider: string | undefined,
+  modelId: string | undefined
+): { maxContextTokens: number; modelName: string } | null {
+  if (!TRAILHEAD_LOCAL_ONLY || provider !== "anthropic") return null;
+  return { maxContextTokens: TRAILHEAD_CLOUD_PART_CONTEXT_TOKENS, modelName: modelId || provider };
+}

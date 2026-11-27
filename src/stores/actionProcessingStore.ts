@@ -9,7 +9,12 @@ import {
   type ResolvedNoteFormatting,
 } from "./settingsStore";
 import { appendDictionarySuffix } from "../config/prompts";
-import { sanitiseTrailheadOutput, withTrailheadEnhanceRules } from "../config/trailheadEnhance";
+import {
+  sanitiseTrailheadOutput,
+  trailheadCloudSplitBudget,
+  TRAILHEAD_SPLIT_THRESHOLD_TOKENS,
+  withTrailheadEnhanceRules,
+} from "../config/trailheadEnhance";
 import { getLlmDictionaryWords } from "../utils/snippets";
 import { generateNoteTitle } from "../utils/generateTitle";
 import { buildNoteFormattingOverrides } from "../helpers/noteFormattingOverrides";
@@ -197,6 +202,8 @@ interface EnhancementRun {
   requestConfig: ReasoningConfig;
   options: RunActionOptions;
   isCancelled: () => boolean;
+  /** Trailhead: part budget for a cloud route that must split long meetings. */
+  cloudSplitBudget?: LocalContextBudget | null;
 }
 
 interface LocalContextBudget {
@@ -278,6 +285,17 @@ function tooLongForModel(modelName: string): LocalInferenceError {
  * a recording as too large for its window (#2142).
  */
 async function runEnhancement(run: EnhancementRun): Promise<string> {
+  // Trailhead: a long meeting goes to a rate-capped cloud route in parts from
+  // the start, and a rate-limit refusal of a shorter one falls back to parts.
+  const cloudSplit = run.cloudSplitBudget;
+  const cloudMaterial = run.options.material;
+  if (
+    cloudSplit &&
+    hasTranscript(cloudMaterial) &&
+    estimateNoteTokens(run.noteContent) > TRAILHEAD_SPLIT_THRESHOLD_TOKENS
+  ) {
+    return runInParts(run, cloudSplit, cloudMaterial);
+  }
   let refusal: unknown;
   try {
     // The main-process preflight measures the prompt exactly, so a conservative
@@ -314,6 +332,15 @@ async function runEnhancement(run: EnhancementRun): Promise<string> {
             code === LLM_REQUEST_TIMEOUT_CODE;
           throw keepsAdvice ? Object.assign(error as Error, { technicalDetails }) : retryError;
         });
+    }
+    if (
+      cloudSplit &&
+      hasTranscript(cloudMaterial) &&
+      ((error as { code?: string } | null)?.code === PROVIDER_ERROR_CODES.RATE_LIMITED ||
+        (error as { code?: string } | null)?.code === PROVIDER_ERROR_CODES.PAYLOAD_TOO_LARGE)
+    ) {
+      if (run.isCancelled()) throw new Error("cancelled");
+      return runInParts(run, cloudSplit, cloudMaterial);
     }
     if (!isContextTooLarge(error)) throw error;
     refusal = error;
@@ -602,6 +629,9 @@ export function runBackgroundAction(
           requestConfig,
           options,
           isCancelled,
+          cloudSplitBudget: options.isCloudMode
+            ? null
+            : trailheadCloudSplitBudget(noteFormatting.provider, modelId),
         })
       );
 

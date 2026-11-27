@@ -42,7 +42,10 @@ class DebugLogger {
     this.logFile = null;
     this.logStream = null;
     this.fileLoggingEnabled = false;
-    this.fileLoggingPending = this.debugMode; // Track if we need to initialize file logging later
+    // Trailhead: warnings and errors always go to <userData>/logs, so a failed
+    // enhance or calendar sync leaves evidence without turning on debug mode.
+    this.trailheadErrorLog = require("./trailhead").LOCAL_ONLY === true;
+    this.fileLoggingPending = this.debugMode || this.trailheadErrorLog; // Track if we need to initialize file logging later
     this.consoleLoggingEnabled = this.resolveConsoleLogging();
 
     // IMPORTANT: Do NOT call initializeFileLogging() here!
@@ -222,7 +225,7 @@ class DebugLogger {
       }
     }
 
-    if (this.logStream) {
+    if (this.logStream && (this.debugMode || LOG_LEVELS[normalized] >= LOG_LEVELS.warn)) {
       this.logStream.write(logLine);
     }
   }

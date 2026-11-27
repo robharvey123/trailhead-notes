@@ -177,6 +177,9 @@ export function CalendarsPane({ title }: CalendarsPaneProps): ReactElement {
           ...current.filter((a) => a.email !== result.email),
           { email: result.email },
         ]);
+      } else if (result?.error?.includes("not set up in this build")) {
+        // Trailhead: no Google OAuth client in this build; point at Apple Calendar.
+        setOauthErrorKey("trailhead.googleCalendar");
       } else if (!result?.error?.includes("access_denied")) {
         // access_denied means the user cancelled on the consent screen
         setOauthErrorKey("integrations.googleCalendar");

@@ -46,6 +46,8 @@ export default function CalendarConnectionsStep() {
               ...current.filter((account) => account.email !== result.email),
               { email: result.email },
             ]);
+          } else if (result?.error?.includes("not set up in this build")) {
+            setError(t("trailhead.googleCalendar.connectFailedDescription"));
           } else if (!result?.error?.includes("access_denied")) {
             setError(t("integrations.googleCalendar.connectFailedDescription"));
           }
