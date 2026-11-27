@@ -42,6 +42,7 @@ class DebugLogger {
     this.logFile = null;
     this.logStream = null;
     this.fileLoggingEnabled = false;
+    this.writeHeader = false;
     // Trailhead: warnings and errors always go to <userData>/logs, so a failed
     // enhance or calendar sync leaves evidence without turning on debug mode.
     this.trailheadErrorLog = require("./trailhead").LOCAL_ONLY === true;
@@ -77,6 +78,9 @@ class DebugLogger {
       this.fileLoggingPending = false;
 
       this.debug("Debug logging enabled", { logFile: this.logFile });
+      // The header always reaches the file, even when only warnings and
+      // errors are kept, so every log says which build and OS it came from.
+      this.writeHeader = true;
       this.info("System Info", {
         appVersion: app.getVersion(),
         platform: process.platform,
@@ -92,7 +96,9 @@ class DebugLogger {
         resourcesPath: process.resourcesPath,
         environment: process.env.NODE_ENV,
       });
+      this.writeHeader = false;
     } catch (error) {
+      this.writeHeader = false;
       this.fileLoggingEnabled = false;
       this.fileLoggingPending = false;
       console.error("Failed to initialize debug logging:", error);
@@ -225,7 +231,10 @@ class DebugLogger {
       }
     }
 
-    if (this.logStream && (this.debugMode || LOG_LEVELS[normalized] >= LOG_LEVELS.warn)) {
+    if (
+      this.logStream &&
+      (this.debugMode || this.writeHeader || LOG_LEVELS[normalized] >= LOG_LEVELS.warn)
+    ) {
       this.logStream.write(logLine);
     }
   }
